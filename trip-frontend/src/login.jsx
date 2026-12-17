@@ -6,7 +6,7 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
     .trim()
     .replace(/\/$/, '');
 
-export default function login({ onloginSuccess }) {
+export default function LoginView({ onLoginSuccess }) {
   // Mode: true = Halaman Daftar, false = Halaman Login
   const [isRegisterMode, setIsRegisterMode] = useState(false);
 
@@ -63,7 +63,7 @@ export default function login({ onloginSuccess }) {
           // Kalau sukses login
           localStorage.setItem('token', result.token);
           localStorage.setItem('user', JSON.stringify(result.user));
-          onloginSuccess();
+          onLoginSuccess(data.user);
         }
       } else {
         alert(result.message); // Munculin pesan error dari backend
