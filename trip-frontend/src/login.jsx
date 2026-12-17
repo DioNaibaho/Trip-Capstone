@@ -63,7 +63,7 @@ export default function LoginView({ onLoginSuccess }) {
           // Kalau sukses login
           localStorage.setItem('token', result.token);
           localStorage.setItem('user', JSON.stringify(result.user));
-          onLoginSuccess(data.user);
+          onLoginSuccess(result.user);
         }
       } else {
         alert(result.message); // Munculin pesan error dari backend
