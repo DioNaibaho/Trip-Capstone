@@ -12,7 +12,7 @@ def health():
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Mengizinkan akses dari URL frontend rekan Anda
+    allow_origins=["https://trip-capstone-6foq.vercel.app"],  # Mengizinkan akses dari URL frontend rekan Anda
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],  # Wajib "*" agar header ngrok tidak diblokir browser
