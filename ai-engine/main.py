@@ -6,6 +6,10 @@ import random
 
 app = FastAPI(title="Trip Capstone AI Engine")
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Mengizinkan akses dari URL frontend rekan Anda
