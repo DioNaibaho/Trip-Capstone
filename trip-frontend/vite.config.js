@@ -5,9 +5,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: [
-      'scrappier-anthony-adnate.ngrok-free.dev'
-    ],
     // TAMBAHIN PROXY INI PREN
     proxy: {
       '/api': {

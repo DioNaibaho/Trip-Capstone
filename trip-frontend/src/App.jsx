@@ -14,6 +14,13 @@ import CityDetail from './CityDetail';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+    .trim()
+    .replace(/\/$/, '');
+const AI_ENGINE_URL = (import.meta.env.VITE_AI_URL || 'http://127.0.0.1:8000')
+    .trim()
+    .replace(/\/$/, '');
+
 let DefaultIcon = L.icon({
   iconUrl: icon, shadowUrl: iconShadow, iconSize: [25, 41], iconAnchor: [12, 41]
 });
@@ -171,7 +178,7 @@ function DestinationPickerModal({ isOpen, onClose, city, onAdd }) {
     if (isOpen && city) {
       setLoading(true);
       const cityName = city?.split(',')[0] || 'Bandung';
-      fetch(`/api/destinations/${cityName}`)
+      fetch(`${API_URL}/api/destinations/${cityName}`)
         .then((res) => res.json())
         .then((resData) => {
           if (resData.success) setData(resData.data);
@@ -475,7 +482,7 @@ export default function App() {
     
     try {
       // Panggil API Backend lo buat ngehapus data di DB
-      await axios.delete(`http://localhost:5000/api/trips/${tripId}`);
+      await axios.delete(`${API_URL}/api/trips/${tripId}`); 
       
       // Update UI (hapus dari list)
       setSavedTrips(prev => prev.filter(t => t.id !== tripId));
@@ -514,7 +521,7 @@ export default function App() {
       }
 
       try {
-        const response = await axios.get(`http://localhost:5000/api/trips/user/${currentUser.id}`);
+        const response = await axios.get(`${API_URL}/api/trips/user/${currentUser.id}`);
         
         if (response.data.success && response.data.data.length > 0) {
           const formattedData = response.data.data.map(t => {
@@ -654,7 +661,7 @@ export default function App() {
       const totalBudget = parseInt(data.budget, 10) || 0;
       
       // 1. Tarik Master Data Lengkap
-      const destRes = await axios.get(`http://localhost:5000/api/destinations/${cityName}`);
+      const destRes = await axios.get(`${API_URL}/api/destinations/${cityName}`);
       const allData = destRes.data?.data || {};
       
       const allAttractions = allData.attractions || [];
@@ -718,12 +725,12 @@ export default function App() {
 
           try {
               // 3. Tembak AI untuk mencari Rute Jarak Terdekat
-              const response = await axios.post('http://localhost:5000/api/optimize-route', {
+              const response = await axios.post(`${API_URL}/api/optimize-route`, {
                   start_point: formattedLocations[0]?.id.toString() || "1",
                   start_time: "08:00",
                   locations: formattedLocations,
                   time_matrix: dummyMatrix
-              });
+              }, { timeout: 60000 });
 
               const aiData = response.data?.data?.data || response.data?.data || {};
               const optimizedIndices = aiData.optimized_route_indices || dailyPlaces.map((_, i) => i);
@@ -852,7 +859,7 @@ export default function App() {
       };
 
       // 3. Request ke API AI Engine (FastAPI port 8000)
-      const response = await axios.post('http://localhost:8000/optimize', payload);
+      const response = await axios.post(`${AI_ENGINE_URL}/optimize`, payload, { timeout: 60000 });
       
       const { optimized_route_indices, estimated_total_time_minutes } = response.data.data;
 
@@ -969,7 +976,7 @@ export default function App() {
       // NOTE: Pastikan backend lu handle proses UPSERT (Update kalau ID ada, Insert kalau baru)
       // Kalau endpoint /api/trips selalu bikin row baru di DB tiap di-post, 
       // lu harus sesuaikan backend-nya jadi PUT atau kasih logika update di backend.
-      const response = await axios.post('http://localhost:5000/api/trips', tripToSave);
+      const response = await axios.post(`${API_URL}/api/trips`, tripToSave);
       
       if (response.data.success) {
         const savedData = response.data.data;

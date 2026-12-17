@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { Compass, Eye, EyeOff, User } from 'lucide-react';
 import Swal from 'sweetalert2';
 
-export default function Login({ onLoginSuccess }) {
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+    .trim()
+    .replace(/\/$/, '');
+
+export default function login({ onloginSuccess }) {
   // Mode: true = Halaman Daftar, false = Halaman Login
   const [isRegisterMode, setIsRegisterMode] = useState(false);
 
@@ -15,13 +19,15 @@ export default function Login({ onLoginSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
-  // Fungsi Submit (Menangani Login & Register sekaligus)
+  // Fungsi Submit (Menangani login & Register sekaligus)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
-    // Tentukan URL dan Data berdasarkan mode (Login atau Register)
-    const endpoint = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
+    // Tentukan URL dan Data berdasarkan mode (login atau Register)
+    const endpoint = isRegisterMode
+    ? `${API_URL}/api/auth/register`
+    : `${API_URL}/api/auth/login`;
     const bodyData = isRegisterMode ? { name, email, password } : { email, password };
 
     try {
@@ -48,7 +54,7 @@ export default function Login({ onLoginSuccess }) {
             confirmButtonText: 'OK'
           }).then((res) => {
             if (res.isConfirmed) {
-              setIsRegisterMode(false); // BALIK KE TAMPILAN LOGIN AUTOMATIS
+              setIsRegisterMode(false); // BALIK KE TAMPILAN lOGIN AUTOMATIS
               setPassword('');          // Kosongin password
               setName('');              // Kosongin nama
             }
@@ -57,7 +63,7 @@ export default function Login({ onLoginSuccess }) {
           // Kalau sukses login
           localStorage.setItem('token', result.token);
           localStorage.setItem('user', JSON.stringify(result.user));
-          onLoginSuccess();
+          onloginSuccess();
         }
       } else {
         alert(result.message); // Munculin pesan error dari backend
@@ -183,7 +189,7 @@ export default function Login({ onLoginSuccess }) {
             </div>
           </div>
 
-          {/* CHECKBOX & LUPA PASSWORD (HANYA MUNCUL SAAT LOGIN) */}
+          {/* CHECKBOX & LUPA PASSWORD (HANYA MUNCUL SAAT lOGIN) */}
           {!isRegisterMode && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', marginTop: '2px' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#334155', cursor: 'pointer' }}>
@@ -236,7 +242,7 @@ export default function Login({ onLoginSuccess }) {
           <div style={{ flex: 1, borderBottom: '1px solid rgba(148, 163, 184, 0.4)' }}></div>
         </div>
 
-        {/* TOMBOL SWITCH MODE (Daftar / Login) */}
+        {/* TOMBOL SWITCH MODE (Daftar / login) */}
         <div style={{ fontSize: '11px', color: '#1e293b' }}>
           {isRegisterMode ? 'Sudah punya akun? ' : 'Belum punya akun? '}
           <button 

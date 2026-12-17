@@ -11,7 +11,27 @@ const tripRoutes = require('./routes/tripRoutes');
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            // Izinkan request tanpa origin (Postman, curl, health check Render)
+            if (!origin) return callback(null, true);
+
+            const cleanOrigin = origin.replace(/\/$/, '');
+            if (allowedOrigins.includes(cleanOrigin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error(`Origin tidak diizinkan CORS: ${origin}`));
+        },
+    })
+);
+
 app.use(express.json());
 
 // GET: Tes koneksi & ambil data semua user
@@ -145,9 +165,12 @@ app.use('/api', aiRoutes);
 
 const PORT = process.env.PORT || 5000;
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server lokal jalan di port: ${PORT}`);
-    console.log(`Server publik Ngrok aktif di: https://aloha-legible-flop.ngrok-free.dev`);
+    console.log(`Server running on port: ${PORT}`);
 
 
 });

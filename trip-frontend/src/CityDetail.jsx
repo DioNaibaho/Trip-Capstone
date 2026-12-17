@@ -6,6 +6,11 @@ import L from 'leaflet';
 
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+    .trim()
+    .replace(/\/$/, '');
+
 let DefaultIcon = L.icon({
   iconUrl: icon, shadowUrl: iconShadow, iconSize: [25, 41], iconAnchor: [12, 41]
 });
@@ -30,7 +35,7 @@ export default function CityDetail({ cityName, onBack, onAddPlace, hasTrip }) {
   const [selectedPlace, setSelectedPlace] = useState(null);
 
   useEffect(() => {
-    fetch(`/api/destinations/${cityName}`)
+    fetch(`${API_URL}/api/destinations/${cityName}`)
       .then((res) => res.json())
       .then((resData) => {
         if (resData.success) setData(resData.data);
